@@ -1,0 +1,122 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'main.dart';
+
+class Dashboard extends StatefulWidget {
+  @override
+  State<Dashboard> createState() => _DashboardState();
+}
+
+class _DashboardState extends State<Dashboard> {
+  int index = 0;
+
+  List<String> items = ['AJay', 'Dart', 'Flutter', 'Python', 'Kotlin', 'C++'];
+
+  Widget homeScreen() {
+    return ListView(
+      children: items.map((item) {
+        return Card(
+          child: ListTile(leading: Icon(Icons.book), title: Text(item)),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget profileScreen() {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CircleAvatar(radius: 50, child: Icon(Icons.person, size: 50)),
+          SizedBox(height: 10),
+          Text('Student Name', style: TextStyle(fontSize: 24)),
+          Card(
+            child: ListTile(
+              leading: Icon(Icons.email),
+              title: Text('student@gmail.com'),
+            ),
+          ),
+          Card(
+            child: ListTile(leading: Icon(Icons.school), title: Text('MCA')),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget settingsScreen() {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.settings, size: 80),
+          ElevatedButton(
+            child: Text('Change Theme'),
+            onPressed: () {
+              theme.value = theme.value == ThemeMode.light
+                  ? ThemeMode.dark
+                  : ThemeMode.light;
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('Flutter App')),
+
+      body: [homeScreen(), profileScreen(), settingsScreen()][index],
+
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: index,
+        onTap: (i) {
+          setState(() {
+            index = i;
+          });
+        },
+        items: [
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.settings),
+            label: 'Settings',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+
+Main.dart
+
+import 'package:material_ui/material_ui.dart';
+
+import 'dashboard.dart';
+
+ValueNotifier<ThemeMode> theme = ValueNotifier(ThemeMode.light);
+
+void main() {
+  runApp(MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: theme,
+      builder: (context, mode, child) {
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: ThemeData.light(),
+          darkTheme: ThemeData.dark(),
+          themeMode: mode,
+          home: Dashboard(),
+        );
+      },
+    );
+  }
+}
